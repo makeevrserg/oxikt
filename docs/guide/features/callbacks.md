@@ -118,8 +118,9 @@ The Kotlin object is kept alive as long as Rust holds a reference to it. When Ru
 `Box` or `Arc`, the Kotlin side releases it. You don't need to do anything to manage this.
 
 !!! warning "Multi-module projects"
-    A Kotlin implementation of a trait declared in one module's crate can't be passed to a
-    function of a *different* module. See [Multi-module projects](multi-module.md#limitations).
+    On Kotlin/Native in individual mode, a Kotlin implementation of a trait declared in one
+    module's crate can't reliably be passed to a function of a *different* module. See
+    [Multi-module projects](multi-module.md#limitations).
 
 ## Fixtures
 

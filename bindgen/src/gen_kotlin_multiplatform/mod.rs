@@ -589,6 +589,48 @@ macro_rules! kotlin_wrapper {
                 local_init_fns.chain(external_init_fns).collect()
             }
 
+            /// The crates whose Rust code is linked into this namespace's library, for
+            /// `UniffiVtableRegistry`. In library mode these are the crates of all component
+            /// interfaces found in the library. Otherwise only our own crate is known.
+            pub fn linked_crates(&self) -> Vec<String> {
+                self.ci
+                    .all_component_interfaces()
+                    .iter()
+                    .map(|ci| ci.crate_name().to_owned())
+                    .chain([self.ci.crate_name().to_owned()])
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .collect()
+            }
+
+            /// `(vtable holder object, init function)` for every callback interface and every
+            /// trait with foreign implementations that this namespace declares, the same ones
+            /// `initialization_fns()` registers with our own library.
+            pub fn callback_vtables(&self) -> Vec<(String, String)> {
+                self.ci
+                    .iter_local_types()
+                    .filter_map(|type_| match type_ {
+                        Type::Object { name, .. } => {
+                            let obj = self.ci.get_object_definition(name)?;
+                            // `ffi_init_callback()` panics for an object without one.
+                            obj.has_callback_interface()
+                                .then(|| (name, obj.ffi_init_callback()))
+                        }
+                        Type::CallbackInterface { name, .. } => {
+                            let cbi = self.ci.get_callback_interface_definition(name)?;
+                            Some((name, cbi.ffi_init_callback()))
+                        }
+                        _ => None,
+                    })
+                    .map(|(name, init)| {
+                        (
+                            format!("uniffiCallbackInterface{name}"),
+                            init.name().to_owned(),
+                        )
+                    })
+                    .collect()
+            }
+
             pub fn imports(&self) -> Vec<ImportRequirement> {
                 self.type_imports.iter().cloned().collect()
             }

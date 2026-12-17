@@ -25,4 +25,16 @@ fn different_crate_call_callback(c: &dyn TestCallback) -> String {
     c.callback()
 }
 
+/// A trait declared here, so only this module's library links the crate declaring it. Adding its
+/// vtable must skip the other modules' libraries.
+#[uniffi::export(with_foreign)]
+pub trait ModACallback: Send + Sync {
+    fn callback(&self) -> String;
+}
+
+#[uniffi::export]
+fn mod_a_call_own_callback(c: &dyn ModACallback) -> String {
+    c.callback()
+}
+
 uniffi::setup_scaffolding!("module_a");

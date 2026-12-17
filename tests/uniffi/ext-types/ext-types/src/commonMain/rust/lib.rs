@@ -200,4 +200,17 @@ fn get_uniffi_one_udl_trait(
     t
 }
 
+/// Calls a trait declared by `uniffi_one`, whose Kotlin package belongs to the `sub-lib` module and
+/// its library. This library links its own copy of `uniffi_one`, with its own vtable cell.
+#[uniffi::export]
+fn call_uniffi_one_trait_from_ext_types(t: Arc<dyn UniffiOneTrait>) -> String {
+    t.hello()
+}
+
+/// As above, for the trait declared in UDL. It is declared in `ext-types.udl`, because this crate
+/// only knows the trait from a `typedef`, as one without foreign implementations.
+fn call_uniffi_one_udl_trait_from_ext_types(t: Arc<dyn UniffiOneUDLTrait>) -> String {
+    t.hello()
+}
+
 uniffi::include_scaffolding!("ext-types");

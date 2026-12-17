@@ -3,7 +3,6 @@ import module_a.*
 import rust_common.TestCallback
 import rust_common.TestObject
 import rust_common.TestRecord
-import rust_common.sameCrateCallCallback
 import kotlin.test.Test
 
 class ModATest {
@@ -24,15 +23,27 @@ class ModATest {
         greet(o) shouldBe "Hello Alex!"
     }
 
-//     @Test
-//     fun testCallback() {
-//         differentCrateCallCallback(CallbackImpl) shouldBe "Hello"
-//     }
-// 
-//     object CallbackImpl : TestCallback {
-//         override fun callback(): String {
-//             return "Hello"
-//         }
-//     }
+    // `TestCallback` is declared by `rust_common`, whose Rust code this module's library links a
+    // copy of, with a vtable cell of its own.
+    @Test
+    fun testCallback() {
+        differentCrateCallCallback(CallbackImpl) shouldBe "Hello"
+    }
 
+    @Test
+    fun testOwnCallback() {
+        modACallOwnCallback(OwnCallbackImpl) shouldBe "Hello from module_a"
+    }
+
+    object CallbackImpl : TestCallback {
+        override fun callback(): String {
+            return "Hello"
+        }
+    }
+
+    object OwnCallbackImpl : ModACallback {
+        override fun callback(): String {
+            return "Hello from module_a"
+        }
+    }
 }

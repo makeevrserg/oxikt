@@ -67,9 +67,9 @@ is not on the classpath. Debug JVM builds only include the host platform. Build 
 one of your crates, or a dependency, sets a `#[global_allocator]`. That isn't supported, see
 [Requirements](requirements.md#dont-use-a-custom-global-allocator).
 
-**The process aborts (exit code 134) when Rust calls a Kotlin callback**: most likely a Kotlin
-implementation of a trait from another module's crate was passed across modules. See
-[Multi-module projects](features/multi-module.md#limitations) and [#35](https://github.com/UbiqueInnovation/oxikt/issues/35).
+**The process aborts (exit code 134) when Rust calls a Kotlin callback**: on Kotlin/Native in
+individual mode, a Kotlin implementation of a trait from another module's crate was likely passed
+across modules. See [Multi-module projects](features/multi-module.md#limitations).
 
 ## Swift interop with spmForKmp
 

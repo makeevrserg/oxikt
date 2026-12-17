@@ -124,18 +124,22 @@ linked into each of them. That is not a problem for data. Records are serialised
 Objects are plain pointers, and every library contains identical code for the shared crate, so it
 doesn't matter which library's copy calls a method on an object or frees it.
 
+Kotlin implementations of traits work across modules too. Each library has its own copy of a
+trait's callback table, and the runtime fills in the copies of all libraries.
+
 For Kotlin/Native targets, all the static libraries end up in the same binary, so the shared
 crate's symbols are present several times. The plugin passes `--allow-multiple-definition` to
 the Linux and Windows linkers to allow this. Apple's linker accepts it by default.
 
 ## Limitations
 
-- **Foreign trait implementations across modules don't work.** A Kotlin implementation of a
-  `with_foreign` trait (or callback interface) declared in `rust-common` can be passed to
-  functions of `rust-common` itself, but not to functions of `mod-a`. Each library holds its own
-  copy of the trait's callback table, and only `rust-common`'s copy is initialised from Kotlin. The
-  call aborts the process. Rust implementations of such traits are not affected. This is tracked in
-  [#35](https://github.com/UbiqueInnovation/oxikt/issues/35).
+- **On Kotlin/Native in individual mode, foreign trait implementations don't cross modules.** A
+  Kotlin implementation of a `with_foreign` trait (or callback interface) declared in
+  `rust-common` can be passed to functions of `rust-common` itself, but not reliably to functions
+  of `mod-a`: when the two crates are built with different features, the binary holds two copies
+  of the trait's callback table, and only one of them is initialised. The call then aborts the
+  process. Workspace mode, the default, doesn't have this problem, and neither do JVM and Android.
+  See [Callbacks](../../internals/callbacks.md#multiple-modules) for how it works.
 - **Build all modules against the same version of the shared crate.** Each module embeds its own
   compiled copy of `rust-common`. If `mod-a` and `mod-b` are built against different versions of
   it, they disagree about the layout of shared types, and nothing checks for that at runtime.

@@ -98,8 +98,8 @@ What this means:
   must be built from the same version of the shared crate.
 - **`RustBuffer`s** are allocated by the runtime's library (see [Runtime](runtime.md)) and freed by
   whichever library receives them. This relies on the shared allocator too.
-- **Foreign callback vtables** are per library, so they break: see
-  [Callbacks](callbacks.md#multi-module-limitation).
+- **Foreign callback vtables** are per library, so the runtime installs each of them into every
+  library: see [Callbacks](callbacks.md#multiple-modules).
 
 For Kotlin/Native all static libraries end up in one binary, with the shared crate's symbols in
 several archives. Apple's linker keeps the first definition. `lld` (Linux) and the MinGW linker

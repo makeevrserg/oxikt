@@ -107,18 +107,47 @@ Trait interfaces use the generated object converter, where `lift` is `remove` (s
 [Objects and handles](objects-and-handles.md#trait-interfaces)). Mixing these up is either a leak
 or a use-after-free, and only shows up later as `InternalException: UniffiHandleMap: Invalid handle`.
 
-## Multi-module limitation
+## Multiple modules
 
 The vtable lives in the scaffolding of the crate that **declares** the trait, in a static that is
 filled by `register`. In a [multi-module build](external-and-remote-types.md#multi-module-builds)
-each module's library contains its own copy of that static. Kotlin only registers the vtable with
-the declaring crate's own library, so a Kotlin implementation passed to a function of another
-module's library hits an empty vtable. The `testCallback` case in
-`tests/uniffi/multi-module/mod-a/.../ModATest.kt` is commented out for this reason.
+the Rust code of that crate is linked into the library of every module that depends on it, and
+`register` only fills the static of the declaring crate's own library. A Kotlin implementation
+passed to a function of another module's library would hit an empty vtable and abort the process
+([#35](https://github.com/UbiqueInnovation/oxikt/issues/35)).
 
-[#35](https://github.com/UbiqueInnovation/oxikt/issues/35) tracks this. It has the details: a fix for JVM and Android exists on the
-`fix/multi-module-callbacks` branch, and on Kotlin/Native the problem comes from Rust symbol names,
-so a runtime fix can't solve it there.
+**JVM and Android.** Each module's library is a separate image with its own copy of the static.
+`UniffiVtableRegistry` in the runtime (`CallbackInterfaceRuntime.kt`) installs every vtable into
+every loaded library that links the declaring crate. The `UniffiLib.INSTANCE` initialiser adds the
+library first, with the crates linked into it, and then each vtable of its own crate:
+
+```kotlin
+UniffiVtableRegistry.addLibrary(Native.getNativeLibrary(lib), setOf("my_crate", "other_crate"))
+uniffiCallbackInterfaceLogger.register(lib)
+other_crate.uniffiEnsureInitialized()
+UniffiVtableRegistry.addVtable(
+    "my_crate", "uniffi_my_crate_fn_init_callback_vtable_logger", uniffiCallbackInterfaceLogger.vtable,
+    "ffi_my_crate_uniffi_contract_version", 30,
+)
+```
+
+- The linked crates are those of all component interfaces found in the library (`linked_crates()`
+  in `mod.rs`). A vtable is only installed into libraries that link its crate, which have the init
+  function. Before writing it, the registry checks the library's contract version of that crate.
+- Both orders work: a vtable added later is installed into the libraries added so far, and a
+  library added later gets all vtables added so far.
+- The library must come from `Native.getNativeLibrary(lib)`. `NativeLibrary.getInstance(name)` can
+  open another copy of the library, and the vtable would end up in a copy nothing calls.
+- Installing one vtable into several libraries is safe: its functions use the one handle map of the
+  declaring crate's Kotlin package, and every `lower` creates a new handle.
+
+**Kotlin/Native.** All static libraries are linked into one binary. The init functions are
+`#[no_mangle]`, so one copy of each is left. The static has a mangled name that contains the hash
+Cargo computes for the declaring crate, so its copies only become one symbol if all libraries were
+built with the same hash. In [workspace mode](../guide/configuration/build-performance.md#workspace-mode)
+one Cargo build with the same features builds all crates, and that holds. In individual mode, the
+features of each module's build can change the hash, and the trait is then still limited to its
+own crate's functions.
 
 ## Async methods
 

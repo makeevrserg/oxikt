@@ -75,9 +75,25 @@ internal interface UniffiLib : Library {
                 {%- if !config.omit_checksums() %}
                 uniffiCheckApiChecksums(lib)
                 {%- endif %}
+                // Other modules' libraries link their own copies of the crates they depend on,
+                // with their own vtable cells. The registry installs the vtables of every crate
+                // into every library linking it, including vtables added after this library.
+                dev.oxikt.runtime.UniffiVtableRegistry.addLibrary(
+                    com.sun.jna.Native.getNativeLibrary(lib),
+                    setOf({% for linked_crate in self.linked_crates() %}"{{ linked_crate }}"{% if !loop.last %}, {% endif %}{% endfor %}),
+                )
                 {% for init_fn in self.initialization_fns() -%}
                 {{ init_fn }}
                 {% endfor -%}
+                {%- for (vtable_holder, init_symbol) in self.callback_vtables() %}
+                dev.oxikt.runtime.UniffiVtableRegistry.addVtable(
+                    "{{ ci.crate_name() }}",
+                    "{{ init_symbol }}",
+                    {{ vtable_holder }}.vtable,
+                    "{{ ci.ffi_uniffi_contract_version().name() }}",
+                    {{ ci.uniffi_contract_version() }},
+                )
+                {%- endfor %}
             }
         }
         {% if ci.contains_object_types() %}
