@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/UbiqueInnovation/oxikt/compare/v1.5.0...HEAD)
 
+### Changed
+
+- Update to Kotlin `2.5.0`.
+
 ## [1.5.0](https://github.com/UbiqueInnovation/oxikt/releases/tag/v1.5.0) - 2026-12-04
 
 ### Added

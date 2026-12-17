@@ -106,7 +106,7 @@ To see the complete example, check out the [quickstart example](examples/quickst
 | Rust        | `>=1.91`  |
 | UniFFI      | `=0.32.0` |
 | Gradle      | `>=9.6.1` |
-| Kotlin      | `>=2.4.0` |
+| Kotlin      | `>=2.5.0` |
 | AGP         | `9.x`     |
 
 `AGP` is only required if you build for Android, see [Android](#android). The project is built and tested against AGP `9.3.1`.

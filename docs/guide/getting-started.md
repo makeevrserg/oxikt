@@ -66,7 +66,7 @@ Apply the Kotlin Multiplatform plugin and this plugin, then tell it how to gener
 ```kotlin
 // build.gradle.kts
 plugins {
-    kotlin("multiplatform") version "2.4.0"
+    kotlin("multiplatform") version "2.5.0"
     id("dev.oxikt.gradle.plugin") version "1.5.0"
 }
 

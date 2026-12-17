@@ -5,7 +5,7 @@
 | Rust | `>= 1.91` |
 | UniFFI | `= 0.32.0` |
 | Gradle | `>= 9.6.1` |
-| Kotlin | `>= 2.4.0` |
+| Kotlin | `>= 2.5.0` |
 | Android Gradle Plugin | `9.x`, only if you build for Android |
 | JDK | 17 |
 
@@ -13,7 +13,7 @@ The UniFFI version must match exactly. The generated Kotlin depends on the FFI l
 specific UniFFI release. On JVM and Android the bindings check the version when the library is first loaded (see
 [Troubleshooting](troubleshooting.md#runtime-errors)).
 
-The project itself is built and tested with Rust `1.97.1`, Gradle `9.7.0`, Kotlin `2.4.0` and AGP
+The project itself is built and tested with Rust `1.97.1`, Gradle `9.7.0`, Kotlin `2.5.0` and AGP
 `9.3.1`.
 
 ## Don't use a custom global allocator
